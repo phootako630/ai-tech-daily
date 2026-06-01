@@ -10,9 +10,16 @@ schedule:
     time: "17:00"
 
 output:
-  format: markdown
+  formats:
+    - markdown
+    - html
   directory: reports
   filename_pattern: "{date}-{edition}.md"
+
+retention:
+  enabled: true
+  reports_days: 90
+  logs_days: 30
 
 llm:
   enabled: false

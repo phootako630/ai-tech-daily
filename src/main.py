@@ -30,25 +30,39 @@ def main() -> None:
     )
 
     from src.pipeline import build_report_data
+    from src.cleanup import cleanup_old_files
+    from src.html_renderer import render_html_report
     from src.renderer import render_report
 
     args = parse_args()
     config = load_config(args.config) if args.config else load_config()
     data = build_report_data(config, args.edition)
     markdown = render_report(data, args.edition, config)
+    html_report = render_html_report(data, args.edition, config)
 
     output_config = config["output"]
     output_dir = PROJECT_ROOT / output_config["directory"]
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    filename = output_config["filename_pattern"].format(
+    markdown_filename = output_config["filename_pattern"].format(
         date=date.today().isoformat(),
         edition=args.edition,
     )
-    output_path = output_dir / filename
-    output_path.write_text(markdown, encoding="utf-8")
+    markdown_path = output_dir / markdown_filename
+    html_path = markdown_path.with_suffix(".html")
 
-    print(f"Wrote {output_path}")
+    formats = output_config.get("formats", [output_config.get("format", "markdown")])
+    if "markdown" in formats:
+        markdown_path.write_text(markdown, encoding="utf-8")
+        print(f"Wrote {markdown_path}")
+
+    if "html" in formats:
+        html_path.write_text(html_report, encoding="utf-8")
+        print(f"Wrote {html_path}")
+
+    removed = cleanup_old_files(config, PROJECT_ROOT)
+    if removed:
+        print(f"Cleaned {len(removed)} old file(s)")
 
 
 if __name__ == "__main__":

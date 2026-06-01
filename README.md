@@ -1,6 +1,6 @@
 # AI-Tech Daily
 
-Local CLI MVP for generating Chinese Markdown briefings about AI agents, tech news, GitHub trending projects, tech stocks/ETFs, earnings, and layoffs.
+Local CLI MVP for generating Chinese Markdown and HTML briefings about AI agents, tech news, GitHub trending projects, tech stocks/ETFs, earnings, and layoffs.
 
 ## Quick Start
 
@@ -14,8 +14,12 @@ Reports are written to:
 
 ```text
 reports/YYYY-MM-DD-morning.md
+reports/YYYY-MM-DD-morning.html
 reports/YYYY-MM-DD-market-close.md
+reports/YYYY-MM-DD-market-close.html
 ```
+
+Markdown is kept as the source/archive format. HTML is the reader view with cleaner tables, layout, and market color highlighting.
 
 Run through the PowerShell helper:
 
@@ -29,6 +33,15 @@ Logs are written to:
 ```text
 logs/YYYY-MM-DD-HHMMSS-morning.log
 logs/YYYY-MM-DD-HHMMSS-market-close.log
+```
+
+Old reports and logs are cleaned automatically according to `config/watchlist.yaml`:
+
+```yaml
+retention:
+  enabled: true
+  reports_days: 90
+  logs_days: 30
 ```
 
 Optional LLM summaries:
@@ -57,7 +70,7 @@ Pipeline:
 
 1. Read `config/watchlist.yaml`
 2. Collect RSS news, GitHub Trending projects, market data, earnings calendar events, and layoff signals
-3. Render a structured Chinese Markdown report
+3. Render structured Chinese Markdown and HTML reports
 4. Save it under `reports/`
 
 ## Next Data Sources
