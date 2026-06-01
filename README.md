@@ -52,6 +52,34 @@ $env:OPENAI_API_KEY="..."
 python -m src.main morning
 ```
 
+Optional Telegram delivery:
+
+1. Create a bot with BotFather and copy the token.
+2. Send one message to your bot from Telegram.
+3. Get your chat id from:
+
+```text
+https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
+```
+
+4. Set environment variables:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="..."
+$env:TELEGRAM_CHAT_ID="..."
+```
+
+5. Enable Telegram in `config/watchlist.yaml`:
+
+```yaml
+delivery:
+  telegram:
+    enabled: true
+    prefer_format: html
+```
+
+When enabled, the generated report is sent as a Telegram document after the local files are written.
+
 ## Current MVP
 
 This first version uses mock collectors so the full pipeline can run before real APIs are connected.
@@ -79,7 +107,7 @@ Recommended integration order:
 
 1. Analyst rating changes
 2. Better source-level deduplication
-3. Telegram and email delivery
+3. Email delivery
 
 ## Windows Task Scheduler
 

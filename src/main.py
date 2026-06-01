@@ -31,6 +31,7 @@ def main() -> None:
 
     from src.pipeline import build_report_data
     from src.cleanup import cleanup_old_files
+    from src.delivery import deliver_reports
     from src.html_renderer import render_html_report
     from src.renderer import render_report
 
@@ -52,13 +53,19 @@ def main() -> None:
     html_path = markdown_path.with_suffix(".html")
 
     formats = output_config.get("formats", [output_config.get("format", "markdown")])
+    generated_files: list[Path] = []
     if "markdown" in formats:
         markdown_path.write_text(markdown, encoding="utf-8")
+        generated_files.append(markdown_path)
         print(f"Wrote {markdown_path}")
 
     if "html" in formats:
         html_path.write_text(html_report, encoding="utf-8")
+        generated_files.append(html_path)
         print(f"Wrote {html_path}")
+
+    for message in deliver_reports(config, args.edition, generated_files):
+        print(message)
 
     removed = cleanup_old_files(config, PROJECT_ROOT)
     if removed:
