@@ -1,0 +1,212 @@
+timezone: America/New_York
+language: zh-CN
+
+schedule:
+  morning:
+    enabled: true
+    time: "08:00"
+  market_close:
+    enabled: true
+    time: "17:00"
+
+output:
+  format: markdown
+  directory: reports
+  filename_pattern: "{date}-{edition}.md"
+
+llm:
+  enabled: false
+  provider: openai
+  model: gpt-5-mini
+  timeout_seconds: 30
+  max_input_chars: 3000
+
+sources:
+  rss:
+    max_items_per_topic: 8
+    request_timeout_seconds: 15
+    ai_agent:
+      - name: OpenAI Blog
+        url: https://openai.com/blog/rss.xml
+      - name: Anthropic News
+        url: https://www.anthropic.com/news/rss.xml
+      - name: Google AI Blog
+        url: https://blog.google/technology/ai/rss/
+      - name: VentureBeat AI
+        url: https://venturebeat.com/category/ai/feed/
+      - name: The Decoder
+        url: https://the-decoder.com/feed/
+    tech_industry:
+      - name: The Verge
+        url: https://www.theverge.com/rss/index.xml
+      - name: Ars Technica
+        url: https://feeds.arstechnica.com/arstechnica/index
+      - name: TechCrunch
+        url: https://techcrunch.com/feed/
+      - name: Wired Business
+        url: https://www.wired.com/feed/category/business/latest/rss
+      - name: Hacker News Front Page
+        url: https://hnrss.org/frontpage
+    layoffs:
+      - name: TechCrunch
+        url: https://techcrunch.com/feed/
+      - name: The Verge
+        url: https://www.theverge.com/rss/index.xml
+      - name: Wired Business
+        url: https://www.wired.com/feed/category/business/latest/rss
+      - name: Hacker News Layoffs
+        url: https://hnrss.org/newest?q=layoff
+      - name: Hacker News Hiring Freeze
+        url: https://hnrss.org/newest?q=%22hiring%20freeze%22
+
+priorities:
+  - technical_learning
+  - industry_trends
+  - market_observation
+
+news_topics:
+  ai_agent:
+    keywords:
+      - AI agent
+      - coding agent
+      - autonomous agent
+      - LLM app
+      - RAG
+      - multimodal AI
+      - AI browser
+      - workflow automation
+      - agent harness
+      - AI agent harness
+      - evaluation harness
+      - eval harness
+      - agent evaluation
+      - LLM evaluation harness
+    companies:
+      - OpenAI
+      - Anthropic
+      - Google DeepMind
+      - Meta AI
+      - xAI
+      - Mistral
+      - Cohere
+      - Perplexity
+  tech_industry:
+    keywords:
+      - cloud computing
+      - semiconductor
+      - SaaS
+      - cybersecurity
+      - developer tools
+      - data infrastructure
+      - regulation
+      - antitrust
+
+github:
+  global_trending:
+    enabled: true
+    since: daily
+  focused_trending:
+    enabled: true
+    use_search_api: false
+    since: daily
+    languages:
+      - Python
+      - TypeScript
+      - JavaScript
+      - Rust
+      - Go
+    keywords:
+      - ai
+      - agent
+      - llm
+      - rag
+      - copilot
+      - automation
+      - devtools
+      - workflow
+      - browser
+      - mcp
+      - agent harness
+      - evaluation harness
+      - eval harness
+      - agent evaluation
+  minimum_stars: 500
+  max_projects_per_section: 10
+
+markets:
+  disclaimer: "This report is for information and learning only, not investment advice."
+  max_workers: 8
+  stocks:
+    - NVDA
+    - MSFT
+    - GOOGL
+    - META
+    - AMZN
+    - AAPL
+    - AMD
+    - AVGO
+    - ARM
+    - TSM
+    - PLTR
+    - ORCL
+    - SNOW
+    - CRM
+    - TSLA
+  etfs:
+    - QQQ
+    - XLK
+    - SMH
+    - SOXX
+    - AIQ
+    - BOTZ
+    - ARKK
+  technical_indicators:
+    - rsi
+    - ma20
+    - ma50
+    - ma200
+    - week_52_high
+    - week_52_low
+    - volume
+    - relative_volume
+
+earnings:
+  enabled: true
+  lookahead_days: 14
+  lookback_days: 7
+  max_items: 12
+
+layoffs:
+  enabled: true
+  max_items: 8
+  keywords:
+    - layoff
+    - job cuts
+    - restructuring
+    - hiring freeze
+    - workforce reduction
+    - AI automation
+
+ranking:
+  max_top_items: 5
+  prefer_official_sources: true
+  boost_keywords:
+    - AI agent
+    - GitHub
+    - open source
+    - earnings
+    - guidance
+    - Nvidia
+    - semiconductor
+    - developer tools
+
+report_sections:
+  - top_5
+  - ai_agent_news
+  - github_trending
+  - tech_industry_trends
+  - stocks_and_etfs
+  - earnings_ratings_catalysts
+  - layoffs_and_org_changes
+  - learning_watchlist
+  - summary_judgment
