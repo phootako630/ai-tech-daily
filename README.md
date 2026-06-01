@@ -17,6 +17,20 @@ reports/YYYY-MM-DD-morning.md
 reports/YYYY-MM-DD-market-close.md
 ```
 
+Run through the PowerShell helper:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_daily.ps1 -Edition morning
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_daily.ps1 -Edition market-close
+```
+
+Logs are written to:
+
+```text
+logs/YYYY-MM-DD-HHMMSS-morning.log
+logs/YYYY-MM-DD-HHMMSS-market-close.log
+```
+
 Optional LLM summaries:
 
 ```powershell
@@ -53,3 +67,54 @@ Recommended integration order:
 1. Analyst rating changes
 2. Better source-level deduplication
 3. Telegram and email delivery
+
+## Windows Task Scheduler
+
+Create two scheduled tasks from PowerShell:
+
+```powershell
+$projectRoot = "C:\tmp\ai-tech-daily"
+$script = Join-Path $projectRoot "scripts\run_daily.ps1"
+
+$morningAction = New-ScheduledTaskAction `
+  -Execute "powershell.exe" `
+  -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Edition morning" `
+  -WorkingDirectory $projectRoot
+
+$morningTrigger = New-ScheduledTaskTrigger -Daily -At 8:00am
+
+Register-ScheduledTask `
+  -TaskName "AI-Tech Daily Morning" `
+  -Action $morningAction `
+  -Trigger $morningTrigger `
+  -Description "Generate the AI-Tech Daily morning Markdown brief." `
+  -Force
+
+$closeAction = New-ScheduledTaskAction `
+  -Execute "powershell.exe" `
+  -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Edition market-close" `
+  -WorkingDirectory $projectRoot
+
+$closeTrigger = New-ScheduledTaskTrigger -Daily -At 5:00pm
+
+Register-ScheduledTask `
+  -TaskName "AI-Tech Daily Market Close" `
+  -Action $closeAction `
+  -Trigger $closeTrigger `
+  -Description "Generate the AI-Tech Daily market-close Markdown brief." `
+  -Force
+```
+
+Run a task manually:
+
+```powershell
+Start-ScheduledTask -TaskName "AI-Tech Daily Morning"
+Start-ScheduledTask -TaskName "AI-Tech Daily Market Close"
+```
+
+Inspect task status:
+
+```powershell
+Get-ScheduledTask -TaskName "AI-Tech Daily Morning"
+Get-ScheduledTask -TaskName "AI-Tech Daily Market Close"
+```
