@@ -9,8 +9,31 @@ def render_report(data: ReportData, edition: str, config: dict) -> str:
     today = date.today().isoformat()
     edition_label = "Morning" if edition == "morning" else "Market Close"
 
+    if edition == "market-close":
+        sections = [
+            "# AI-Tech Daily Brief\n",
+            f"Date: {today}",
+            f"Edition: {edition_label}",
+            f"Timezone: {config.get('timezone', 'America/New_York')}\n",
+            "## 1. 收盘重点\n",
+            render_numbered(data.top_items),
+            "## 2. Stocks & ETFs\n",
+            f"> {config['markets']['disclaimer']}\n",
+            "### Market Snapshot\n",
+            render_market_snapshot(data.markets),
+            "### Technical Signals\n",
+            render_technical_signals(data.markets),
+            "## 3. 财报 / 评级 / 催化事件\n",
+            render_earnings(data.earnings),
+            "## 4. 收盘复盘清单\n",
+            render_bullets(data.learning_watchlist),
+            "## 5. 总结判断\n",
+            render_summary_judgment(edition),
+        ]
+        return "\n".join(sections).strip() + "\n"
+
     sections = [
-        f"# AI-Tech Daily Brief\n",
+        "# AI-Tech Daily Brief\n",
         f"Date: {today}",
         f"Edition: {edition_label}",
         f"Timezone: {config.get('timezone', 'America/New_York')}\n",
@@ -124,16 +147,20 @@ def render_layoffs(items: list[LayoffItem]) -> str:
 
 
 def render_summary_judgment(edition: str) -> str:
-    market_note = (
-        "收盘版应重点解释价格变化背后的新闻、财报、评级和技术指标。"
-        if edition == "market-close"
-        else "早报应重点筛选 overnight 新闻、GitHub 项目和盘前观察。"
-    )
+    if edition == "market-close":
+        return "\n".join(
+            [
+                "- 市场趋势: 收盘版重点看价格变化、相对成交量、RSI 和均线位置是否互相确认。",
+                "- 事件风险: 财报、评级、guidance 和盘后新闻可能解释单日异动，适合第二天早报继续跟踪。",
+                "- 风险信号: Earnings 和部分行情解释仍可能使用 fallback/mock 数据，后续需要接入更多真实来源并标注时间。",
+            ]
+        ) + "\n"
+
     return "\n".join(
         [
-            f"- 技术趋势: Agent eval、harness、coding agent 和 workflow automation 值得持续关注。",
+            "- 技术趋势: Agent eval、harness、coding agent 和 workflow automation 值得持续关注。",
             "- 行业趋势: AI infra 仍然连接 cloud、semiconductor、developer tools 和企业自动化。",
-            f"- 市场趋势: {market_note}",
+            "- 市场趋势: 早报应重点筛选 overnight 新闻、GitHub 项目和盘前观察。",
             "- 风险信号: Earnings、layoffs 和部分行业新闻仍可能使用 fallback/mock 数据，后续需要接入真实来源并标注时间。",
         ]
     ) + "\n"

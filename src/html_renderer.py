@@ -11,6 +11,7 @@ def render_html_report(data: ReportData, edition: str, config: dict) -> str:
     today = date.today().isoformat()
     edition_label = "Morning" if edition == "morning" else "Market Close"
     title = f"AI-Tech Daily Brief - {edition_label} - {today}"
+    body = render_market_close_body(data, config) if edition == "market-close" else render_morning_body(data, config)
 
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -92,7 +93,48 @@ def render_html_report(data: ReportData, edition: str, config: dict) -> str:
         <span class="pill">{escape(config.get("timezone", "America/New_York"))}</span>
       </div>
     </header>
+    {body}
+  </main>
+</body>
+</html>
+"""
 
+
+def render_market_close_body(data: ReportData, config: dict) -> str:
+    return f"""
+    <section id="top">
+      <h2>1. 收盘重点</h2>
+      {render_top_items(data.top_items)}
+    </section>
+
+    <section id="markets">
+      <h2>2. Stocks &amp; ETFs</h2>
+      <p class="disclaimer">{escape(config["markets"]["disclaimer"])}</p>
+      <h3>Market Snapshot</h3>
+      {render_market_snapshot(data.markets)}
+      <h3>Technical Signals</h3>
+      {render_technical_signals(data.markets)}
+    </section>
+
+    <section id="earnings">
+      <h2>3. 财报 / 评级 / 催化事件</h2>
+      {render_earnings(data.earnings)}
+    </section>
+
+    <section id="watchlist">
+      <h2>4. 收盘复盘清单</h2>
+      {render_bullets(data.learning_watchlist)}
+    </section>
+
+    <section id="summary">
+      <h2>5. 总结判断</h2>
+      {render_bullets(line.removeprefix("- ") for line in render_summary_judgment("market-close").strip().splitlines())}
+    </section>
+"""
+
+
+def render_morning_body(data: ReportData, config: dict) -> str:
+    return f"""
     <section id="top">
       <h2>1. 今日最重要的 5 件事</h2>
       {render_top_items(data.top_items)}
@@ -142,11 +184,8 @@ def render_html_report(data: ReportData, edition: str, config: dict) -> str:
 
     <section id="summary">
       <h2>9. 总结判断</h2>
-      {render_bullets(line.removeprefix("- ") for line in render_summary_judgment(edition).strip().splitlines())}
+      {render_bullets(line.removeprefix("- ") for line in render_summary_judgment("morning").strip().splitlines())}
     </section>
-  </main>
-</body>
-</html>
 """
 
 
@@ -260,4 +299,3 @@ def change_class(value: float) -> str:
     if value < 0:
         return "down"
     return "flat"
-

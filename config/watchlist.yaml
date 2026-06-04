@@ -23,7 +23,7 @@ retention:
 
 delivery:
   telegram:
-    enabled: false
+    enabled: true
     bot_token_env: TELEGRAM_BOT_TOKEN
     chat_id_env: TELEGRAM_CHAT_ID
     prefer_format: html
